@@ -6,6 +6,7 @@ import PageHeader from '@/components/PageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { usePermissions } from '@/composables/usePermissions';
 import { index, show, store, update } from '@/routes/events';
 import type { OutreachEvent } from '@/modules/events/types';
 
@@ -13,12 +14,18 @@ defineOptions({
     layout: { breadcrumbs: [{ title: 'Events', href: index() }] },
 });
 
-const props = defineProps<{ event: OutreachEvent | null; today: string }>();
+const props = defineProps<{
+    event: OutreachEvent | null;
+    today: string;
+    date?: string | null;
+}>();
+
+const { can } = usePermissions();
 
 const form = useForm({
     type: (props.event?.type ?? 'outreach') as string,
     name: props.event?.name ?? '',
-    event_date: props.event?.event_date ?? props.today,
+    event_date: props.event?.event_date ?? props.date ?? props.today,
     location: props.event?.location ?? '',
     description: props.event?.description ?? '',
     status: props.event?.is_open === false ? 'closed' : 'open',
@@ -62,6 +69,7 @@ function submit() {
                 id="event_date"
                 v-model="form.event_date"
                 type="date"
+                :min="can('events.manage') ? undefined : today"
                 required
             />
             <p class="text-sm text-muted-foreground">

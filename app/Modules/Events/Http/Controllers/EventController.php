@@ -3,6 +3,7 @@
 namespace App\Modules\Events\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Modules\Access\Enums\PermissionName;
 use App\Modules\Booths\Models\Booth;
 use App\Modules\Events\Http\Requests\EventRequest;
@@ -12,6 +13,7 @@ use App\Modules\Scanning\Models\PointTransaction;
 use App\Modules\Scanning\Services\ScanService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -27,9 +29,15 @@ class EventController extends Controller
         ]);
     }
 
-    public function create(): Response
+    public function create(Request $request): Response
     {
-        return Inertia::render('events/pages/Form', ['event' => null, 'today' => today()->toDateString()]);
+        $validator = Validator::make($request->query(), ['date' => EventRequest::dateRules($request->user())]);
+
+        return Inertia::render('events/pages/Form', [
+            'event' => null,
+            'today' => today()->toDateString(),
+            'date' => $validator->passes() ? $request->query('date') : null,
+        ]);
     }
 
     public function store(EventRequest $request): RedirectResponse
@@ -62,7 +70,8 @@ class EventController extends Controller
                     'merchants' => $booth->merchants->pluck('name'),
                     'points' => abs((int) $booth->getAttribute('points')),
                 ]),
-            'canDelete' => ! $this->hasHistory($event),
+            'canChange' => $event->canBeChangedBy($user),
+            'canDelete' => $this->canDelete($event, $user),
             'attendances' => ! $canSeeStudents ? null : $event->attendances()->with(['student', 'user'])->latest('id')
                 ->paginate(50, pageName: 'attendance_page')->withQueryString()
                 ->through(fn (Attendance $attendance): array => [
@@ -89,8 +98,10 @@ class EventController extends Controller
         ]);
     }
 
-    public function edit(Event $event): Response
+    public function edit(Request $request, Event $event): Response
     {
+        abort_unless($event->canBeChangedBy($request->user()), 403);
+
         return Inertia::render('events/pages/Form', ['event' => $event, 'today' => today()->toDateString()]);
     }
 
@@ -103,19 +114,31 @@ class EventController extends Controller
         return to_route('events.show', $event);
     }
 
-    public function destroy(Event $event): RedirectResponse
+    public function destroy(Request $request, Event $event): RedirectResponse
     {
+        abort_unless($event->canBeChangedBy($request->user()), 403);
+
         if ($this->hasHistory($event)) {
             Inertia::flash('toast', ['type' => 'error', 'message' => 'Students were already scanned at this event. Close it instead.']);
 
             return back();
         }
 
+        // Deleting a bazaar deletes its booths, which planners do not manage.
+        abort_unless($this->canDelete($event, $request->user()), 403);
+
         $event->delete();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Event deleted.']);
 
         return to_route('events.index');
+    }
+
+    private function canDelete(Event $event, User $user): bool
+    {
+        return ! $this->hasHistory($event)
+            && $event->canBeChangedBy($user)
+            && ($user->can(PermissionName::ManageEvents->value) || $event->booths()->doesntExist());
     }
 
     private function hasHistory(Event $event): bool

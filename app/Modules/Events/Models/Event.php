@@ -2,6 +2,8 @@
 
 namespace App\Modules\Events\Models;
 
+use App\Models\User;
+use App\Modules\Access\Enums\PermissionName;
 use App\Modules\Booths\Models\Booth;
 use App\Modules\Events\Database\Factories\EventFactory;
 use App\Modules\Events\Enums\EventType;
@@ -70,6 +72,15 @@ class Event extends Model
     public function scopeScannable(Builder $query): void
     {
         $query->where('is_open', true)->whereDate('event_date', '<=', today());
+    }
+
+    /**
+     * Event managers can change any event; planners only ones still to come.
+     */
+    public function canBeChangedBy(User $user): bool
+    {
+        return $user->can(PermissionName::ManageEvents->value)
+            || ($user->can(PermissionName::PlanEvents->value) && ! $this->hasStarted());
     }
 
     public function hasStarted(): bool

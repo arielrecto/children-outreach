@@ -38,10 +38,10 @@ const { can, canAny } = usePermissions();
 
     <div class="flex flex-col gap-6 p-4">
         <PageHeader title="Dashboard" :description="`Points for ${year}`">
-            <Button v-if="can('students.manage')" as-child variant="outline">
+            <Button v-if="can('students.create')" as-child variant="outline">
                 <Link :href="createStudent()">Add student</Link>
             </Button>
-            <Button v-if="can('events.manage')" as-child variant="outline">
+            <Button v-if="can('events.plan')" as-child variant="outline">
                 <Link :href="createEvent()">Add event</Link>
             </Button>
         </PageHeader>

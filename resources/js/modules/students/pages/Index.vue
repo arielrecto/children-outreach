@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { usePermissions } from '@/composables/usePermissions';
 import { create, idCards, index, show } from '@/routes/students';
+import { create as importStudents } from '@/routes/students/import';
 import type { StudentRef } from '@/modules/students/types';
 import type { Paginated } from '@/types';
 
@@ -62,9 +63,14 @@ function filter() {
                     >
                 </Button>
             </template>
-            <Button v-if="can('students.manage')" as-child>
-                <Link :href="create()">Add student</Link>
-            </Button>
+            <template v-if="can('students.create')">
+                <Button as-child variant="outline">
+                    <Link :href="importStudents()">Import</Link>
+                </Button>
+                <Button as-child>
+                    <Link :href="create()">Add student</Link>
+                </Button>
+            </template>
         </PageHeader>
 
         <form class="flex flex-wrap gap-2" @submit.prevent="filter">

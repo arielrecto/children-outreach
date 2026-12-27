@@ -18,3 +18,6 @@ export type StudentRef = {
     full_name: string;
     student_number: string;
 };
+
+/** A row of an imported file that was not added, and why. */
+export type SkippedRow = { row: number; name: string; message: string };

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import {
     SidebarGroup,
     SidebarMenu,
@@ -8,13 +9,22 @@ import {
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { tints } from '@/lib/tints';
+import { toUrl } from '@/lib/utils';
 import type { NavItem } from '@/types';
 
-defineProps<{
+const props = defineProps<{
     items: NavItem[];
 }>();
 
 const { isCurrentOrParentUrl } = useCurrentUrl();
+
+// Only the closest match: /events/calendar is also below /events.
+const activeItem = computed(
+    () =>
+        props.items
+            .filter((item) => isCurrentOrParentUrl(item.href))
+            .sort((a, b) => toUrl(b.href).length - toUrl(a.href).length)[0],
+);
 </script>
 
 <template>
@@ -23,7 +33,7 @@ const { isCurrentOrParentUrl } = useCurrentUrl();
             <SidebarMenuItem v-for="item in items" :key="item.title">
                 <SidebarMenuButton
                     as-child
-                    :is-active="isCurrentOrParentUrl(item.href)"
+                    :is-active="item === activeItem"
                     :tooltip="item.title"
                 >
                     <Link :href="item.href">

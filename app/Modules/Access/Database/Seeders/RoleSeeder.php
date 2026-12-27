@@ -19,8 +19,12 @@ class RoleSeeder extends Seeder
     {
         Permission::query()->whereNotIn('name', array_column(PermissionName::cases(), 'value'))->delete();
 
+        $new = [];
+
         foreach (PermissionName::cases() as $permission) {
-            Permission::findOrCreate($permission->value);
+            if (Permission::findOrCreate($permission->value)->wasRecentlyCreated) {
+                $new[] = $permission->value;
+            }
         }
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
@@ -33,6 +37,26 @@ class RoleSeeder extends Seeder
             if ($role->wasRecentlyCreated) {
                 $role->syncPermissions(array_column($permissions, 'value'));
             }
+        }
+
+        $this->grantNewPermissions($new);
+    }
+
+    /**
+     * After an update, give existing roles the permissions that did not exist
+     * before, where they are a default or needed by what the role already does.
+     *
+     * @param  list<string>  $new
+     */
+    private function grantNewPermissions(array $new): void
+    {
+        foreach (Role::query()->with('permissions')->where('name', '!=', User::ADMIN_ROLE)->get() as $role) {
+            $wanted = [
+                ...PermissionName::withRequired(array_values($role->permissions->map(fn ($permission): string => $permission->name)->all())),
+                ...array_column(PermissionName::roleDefaults()[$role->name] ?? [], 'value'),
+            ];
+
+            $role->givePermissionTo(array_values(array_intersect($new, $wanted)));
         }
     }
 }

@@ -5,9 +5,11 @@ namespace App\Modules\Access\Enums;
 enum PermissionName: string
 {
     case ViewStudents = 'students.view';
+    case AddStudents = 'students.create';
     case ManageStudents = 'students.manage';
     case PrintStudentIds = 'students.print-ids';
     case ViewEvents = 'events.view';
+    case PlanEvents = 'events.plan';
     case ManageEvents = 'events.manage';
     case ScanAttendance = 'attendance.scan';
     case AwardPoints = 'points.award';
@@ -19,9 +21,11 @@ enum PermissionName: string
     {
         return match ($this) {
             self::ViewStudents => 'View student profiles',
-            self::ManageStudents => 'Add, edit and delete students',
+            self::AddStudents => 'Add and import students',
+            self::ManageStudents => 'Edit and delete students',
             self::PrintStudentIds => 'Print student IDs',
             self::ViewEvents => 'View outreaches and bazaars',
+            self::PlanEvents => 'Add events, and change ones that are still to come',
             self::ManageEvents => 'Manage events and booths, and undo any scan',
             self::ScanAttendance => 'Scan attendance',
             self::AwardPoints => 'Give points',
@@ -42,7 +46,9 @@ enum PermissionName: string
         return [
             'teacher' => [
                 self::ViewStudents,
+                self::AddStudents,
                 self::ViewEvents,
+                self::PlanEvents,
                 self::ScanAttendance,
                 self::AwardPoints,
             ],
@@ -64,19 +70,24 @@ enum PermissionName: string
     }
 
     /**
-     * Add the view permission that a manage permission cannot work without.
+     * Add the permissions that another one cannot work without.
      *
      * @param  list<string>  $permissions
      * @return list<string>
      */
     public static function withRequired(array $permissions): array
     {
-        if (in_array(self::ManageStudents->value, $permissions, true)) {
-            $permissions[] = self::ViewStudents->value;
-        }
+        $required = [
+            [self::ManageStudents, self::AddStudents],
+            [self::AddStudents, self::ViewStudents],
+            [self::ManageEvents, self::PlanEvents],
+            [self::PlanEvents, self::ViewEvents],
+        ];
 
-        if (in_array(self::ManageEvents->value, $permissions, true)) {
-            $permissions[] = self::ViewEvents->value;
+        foreach ($required as [$permission, $needs]) {
+            if (in_array($permission->value, $permissions, true)) {
+                $permissions[] = $needs->value;
+            }
         }
 
         return array_values(array_unique($permissions));

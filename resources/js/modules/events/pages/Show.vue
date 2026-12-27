@@ -38,6 +38,7 @@ type Row = {
 const props = defineProps<{
     event: OutreachEvent;
     canScanNow: boolean;
+    canChange: boolean;
     canDelete: boolean;
     totals: { present: number; given: number; spent: number };
     booths: {
@@ -79,7 +80,7 @@ const canScan = computed(
             <Button v-if="canScan" as-child>
                 <Link :href="scan({ query: { event: event.id } })">Scan</Link>
             </Button>
-            <template v-if="can('events.manage')">
+            <template v-if="canChange">
                 <Button as-child variant="outline">
                     <Link :href="edit(event.id)">Edit</Link>
                 </Button>

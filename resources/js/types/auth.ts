@@ -12,9 +12,11 @@ export type User = {
 
 export type Permission =
     | 'students.view'
+    | 'students.create'
     | 'students.manage'
     | 'students.print-ids'
     | 'events.view'
+    | 'events.plan'
     | 'events.manage'
     | 'attendance.scan'
     | 'points.award'

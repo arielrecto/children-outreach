@@ -4,6 +4,7 @@ import {
     CalendarDays,
     GraduationCap,
     LayoutGrid,
+    PartyPopper,
     ScanLine,
     Store,
     ShieldCheck,
@@ -25,7 +26,7 @@ import {
 import { usePermissions } from '@/composables/usePermissions';
 import { dashboard, scan } from '@/routes';
 import { index as booths } from '@/routes/booths';
-import { index as events } from '@/routes/events';
+import { calendar, index as events } from '@/routes/events';
 import { index as roles } from '@/routes/roles';
 import { index as students } from '@/routes/students';
 import { index as users } from '@/routes/users';
@@ -65,8 +66,15 @@ const allItems: (NavItem & { show: () => boolean })[] = [
     {
         title: 'Events',
         href: events(),
-        icon: CalendarDays,
+        icon: PartyPopper,
         tint: 'purple',
+        show: () => can('events.view'),
+    },
+    {
+        title: 'Calendar',
+        href: calendar(),
+        icon: CalendarDays,
+        tint: 'coral',
         show: () => can('events.view'),
     },
     {

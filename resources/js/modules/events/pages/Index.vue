@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { usePermissions } from '@/composables/usePermissions';
 import { formatDate } from '@/lib/dates';
-import { create, index, show } from '@/routes/events';
+import { calendar, create, index, show } from '@/routes/events';
 import type { OutreachEvent } from '@/modules/events/types';
 import { eventTypeTints } from '@/modules/events/types';
 import type { Paginated } from '@/types';
@@ -29,7 +29,10 @@ const { can } = usePermissions();
             title="Events"
             description="Students earn points at an outreach and spend them at a bazaar."
         >
-            <Button v-if="can('events.manage')" as-child>
+            <Button as-child variant="outline">
+                <Link :href="calendar()">Calendar</Link>
+            </Button>
+            <Button v-if="can('events.plan')" as-child>
                 <Link :href="create()">Add event</Link>
             </Button>
         </PageHeader>

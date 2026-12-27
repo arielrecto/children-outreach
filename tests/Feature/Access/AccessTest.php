@@ -3,10 +3,12 @@
 use App\Models\User;
 use App\Modules\Access\Database\Seeders\RoleSeeder;
 use App\Modules\Access\Enums\PermissionName;
+use App\Modules\Booths\Models\Booth;
 use App\Modules\Events\Models\Event;
 use App\Modules\Students\Models\Student;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 test('teachers can view and scan but not manage', function () {
@@ -18,12 +20,12 @@ test('teachers can view and scan but not manage', function () {
         $this->get($url)->assertOk();
     }
     foreach ([
-        route('students.create'), route('students.edit', $student), route('students.id-cards'),
-        route('events.create'), route('users.index'), route('roles.index'),
+        route('students.edit', $student), route('students.id-cards'), route('events.edit', $event), route('users.index'), route('roles.index'),
     ] as $url) {
         $this->get($url)->assertForbidden();
     }
-    $this->post(route('students.store'))->assertForbidden();
+    $this->put(route('students.update', $student))->assertForbidden();
+    $this->delete(route('students.destroy', $student))->assertForbidden();
     $this->delete(route('events.destroy', $event))->assertForbidden();
 });
 
@@ -122,7 +124,7 @@ test('a manage permission brings its view permission along', function () {
     $this->post(route('roles.store'), ['name' => 'office', 'permissions' => ['students.manage', 'events.manage']]);
 
     expect(Role::findByName('office')->permissions->pluck('name')->sort()->values()->all())
-        ->toBe(['events.manage', 'events.view', 'students.manage', 'students.view']);
+        ->toBe(['events.manage', 'events.plan', 'events.view', 'students.create', 'students.manage', 'students.view']);
 });
 
 test('changing your own email does not lock you out', function () {
@@ -166,4 +168,55 @@ test('the qr code on a profile is only for people who handle ids', function () {
 
 test('malformed logins are refused without an error', function () {
     $this->postJson(route('login.store'), ['email' => ['x'], 'password' => 'x'])->assertUnprocessable();
+});
+
+test('teachers can add students', function () {
+    $this->actingAs(userWithRole('teacher'));
+
+    $this->get(route('students.create'))->assertOk();
+    $this->post(route('students.store'), ['first_name' => 'Ana', 'last_name' => 'Cruz', 'is_active' => true])
+        ->assertRedirect(route('students.show', Student::first()));
+});
+
+test('teachers plan events that are still to come', function () {
+    $this->actingAs(userWithRole('teacher'));
+    $plan = fn (string $date) => ['type' => 'outreach', 'name' => 'Plan', 'event_date' => $date, 'is_open' => true];
+    $tomorrow = today()->addDay()->toDateString();
+    $yesterday = today()->subDay()->toDateString();
+
+    $this->post(route('events.store'), $plan($yesterday))->assertSessionHasErrors('event_date');
+    $this->post(route('events.store'), $plan($tomorrow))->assertSessionHasNoErrors();
+    $event = Event::first();
+    $this->get(route('events.edit', $event))->assertOk();
+    $this->put(route('events.update', $event), $plan($yesterday))->assertSessionHasErrors('event_date');
+    $this->put(route('events.update', $event), [...$plan($tomorrow), 'name' => 'New name'])->assertSessionHasNoErrors();
+    $this->delete(route('events.destroy', $event))->assertRedirect(route('events.index'));
+    $this->assertModelMissing($event);
+
+    $today = Event::factory()->create();
+    $this->put(route('events.update', $today), $plan($tomorrow))->assertForbidden();
+    $this->delete(route('events.destroy', $today))->assertForbidden();
+});
+
+test('teachers cannot delete a bazaar that has booths', function () {
+    $bazaar = Event::factory()->bazaar()->create(['event_date' => today()->addWeek()->toDateString()]);
+    Booth::factory()->for($bazaar)->create();
+
+    $this->actingAs(userWithRole('teacher'))->delete(route('events.destroy', $bazaar))->assertForbidden();
+    $this->actingAs(userWithRole('admin'))->delete(route('events.destroy', $bazaar))->assertRedirect(route('events.index'));
+});
+
+test('an update gives existing roles only the permissions that are new', function () {
+    $this->seed(RoleSeeder::class);
+    $office = Role::create(['name' => 'office'])->givePermissionTo('students.view', 'students.manage');
+    $teacher = Role::findByName('teacher');
+    $teacher->revokePermissionTo('points.award');
+    Permission::findByName('students.create')->delete();
+
+    $this->seed(RoleSeeder::class);
+
+    expect($office->fresh()->hasPermissionTo('students.create'))->toBeTrue()
+        ->and($teacher->fresh()->hasPermissionTo('students.create'))->toBeTrue()
+        ->and($teacher->fresh()->hasPermissionTo('points.award'))->toBeFalse()
+        ->and(Role::findByName('merchant')->hasPermissionTo('students.create'))->toBeFalse();
 });
