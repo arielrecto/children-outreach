@@ -28,14 +28,14 @@ php artisan db:seed  # adds new permissions and roles; keeps your role changes
 
 Each feature is a module. The server side is in `app/Modules/<Name>` and its pages are in `resources/js/modules/<name>`.
 
-| Module | What it holds |
-| --- | --- |
-| Access | Users, roles and the list of permissions |
-| Students | Profiles, student IDs, QR codes, printable ID cards |
-| Events | Outreaches and bazaars |
-| Scanning | The scanner, attendance, and every rule about points |
-| Booths | Bazaar booths, their merchants, prices and prizes |
-| Dashboard | The home page, built from the other modules |
+| Module    | What it holds                                        |
+| --------- | ---------------------------------------------------- |
+| Access    | Users, roles and the list of permissions             |
+| Students  | Profiles, student IDs, QR codes, printable ID cards  |
+| Events    | Outreaches and bazaars                               |
+| Scanning  | The scanner, attendance, and every rule about points |
+| Booths    | Bazaar booths, their merchants, prices and prizes    |
+| Dashboard | The home page, built from the other modules          |
 
 Login and account settings are the Laravel starter kit's own code, in the usual places.
 
