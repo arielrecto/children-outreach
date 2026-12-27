@@ -1,3 +1,5 @@
+import type { Tint } from '@/lib/tints';
+
 export type EventType = 'outreach' | 'bazaar';
 
 export type OutreachEvent = {
@@ -9,4 +11,9 @@ export type OutreachEvent = {
     description: string | null;
     is_open: boolean;
     attendances_count?: number;
+};
+
+export const eventTypeTints: Record<EventType, Tint> = {
+    outreach: 'green',
+    bazaar: 'purple',
 };

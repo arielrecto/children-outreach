@@ -33,27 +33,59 @@ import type { NavItem } from '@/types';
 
 const { can, canAny } = usePermissions();
 
-const mainNavItems = computed<NavItem[]>(() => [
-    { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
-    ...(canAny('attendance.scan', 'points.award')
-        ? [{ title: 'Scan', href: scan(), icon: ScanLine }]
-        : []),
-    ...(canAny('booths.run', 'events.manage')
-        ? [{ title: 'Booths', href: booths(), icon: Store }]
-        : []),
-    ...(can('students.view')
-        ? [{ title: 'Students', href: students(), icon: GraduationCap }]
-        : []),
-    ...(can('events.view')
-        ? [{ title: 'Events', href: events(), icon: CalendarDays }]
-        : []),
-    ...(can('users.manage')
-        ? [{ title: 'Users', href: users(), icon: Users }]
-        : []),
-    ...(can('roles.manage')
-        ? [{ title: 'Roles', href: roles(), icon: ShieldCheck }]
-        : []),
-]);
+const allItems: (NavItem & { show: () => boolean })[] = [
+    {
+        title: 'Dashboard',
+        href: dashboard(),
+        icon: LayoutGrid,
+        tint: 'blue',
+        show: () => true,
+    },
+    {
+        title: 'Scan',
+        href: scan(),
+        icon: ScanLine,
+        tint: 'green',
+        show: () => canAny('attendance.scan', 'points.award'),
+    },
+    {
+        title: 'Booths',
+        href: booths(),
+        icon: Store,
+        tint: 'coral',
+        show: () => canAny('booths.run', 'events.manage'),
+    },
+    {
+        title: 'Students',
+        href: students(),
+        icon: GraduationCap,
+        tint: 'yellow',
+        show: () => can('students.view'),
+    },
+    {
+        title: 'Events',
+        href: events(),
+        icon: CalendarDays,
+        tint: 'purple',
+        show: () => can('events.view'),
+    },
+    {
+        title: 'Users',
+        href: users(),
+        icon: Users,
+        tint: 'blue',
+        show: () => can('users.manage'),
+    },
+    {
+        title: 'Roles',
+        href: roles(),
+        icon: ShieldCheck,
+        tint: 'green',
+        show: () => can('roles.manage'),
+    },
+];
+
+const mainNavItems = computed(() => allItems.filter((item) => item.show()));
 </script>
 
 <template>

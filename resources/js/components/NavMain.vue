@@ -7,6 +7,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
+import { tints } from '@/lib/tints';
 import type { NavItem } from '@/types';
 
 defineProps<{
@@ -26,7 +27,12 @@ const { isCurrentOrParentUrl } = useCurrentUrl();
                     :tooltip="item.title"
                 >
                     <Link :href="item.href">
-                        <component :is="item.icon" />
+                        <span
+                            class="-ml-1 flex size-6 shrink-0 items-center justify-center rounded-md"
+                            :class="item.tint && tints[item.tint]"
+                        >
+                            <component :is="item.icon" class="size-4" />
+                        </span>
                         <span>{{ item.title }}</span>
                     </Link>
                 </SidebarMenuButton>

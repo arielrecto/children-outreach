@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import ConfirmButton from '@/components/ConfirmButton.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import Pagination from '@/components/Pagination.vue';
+import TintBadge from '@/components/TintBadge.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { usePermissions } from '@/composables/usePermissions';
@@ -16,8 +17,9 @@ import { create as createBooth } from '@/routes/events/booths';
 import { destroy as voidPoints } from '@/routes/point-transactions';
 import { show as showStudent } from '@/routes/students';
 import type { BoothType } from '@/modules/booths/types';
-import { boothTypeLabels } from '@/modules/booths/types';
+import { boothTypeLabels, boothTypeTints } from '@/modules/booths/types';
 import type { OutreachEvent } from '@/modules/events/types';
+import { eventTypeTints } from '@/modules/events/types';
 import type { StudentRef } from '@/modules/students/types';
 import type { Paginated } from '@/types';
 
@@ -93,9 +95,9 @@ const canScan = computed(
         </PageHeader>
 
         <div class="flex flex-wrap items-center gap-2 text-sm">
-            <Badge class="capitalize" variant="secondary">{{
+            <TintBadge class="capitalize" :tint="eventTypeTints[event.type]">{{
                 event.type
-            }}</Badge>
+            }}</TintBadge>
             <Badge v-if="!event.is_open" variant="outline">Closed</Badge>
             <span v-if="isOutreach">{{ totals.present }} present</span>
             <span>{{ totals.given }} points given</span>
@@ -120,7 +122,7 @@ const canScan = computed(
                     <Link :href="createBooth(event.id)">Add booth</Link>
                 </Button>
             </div>
-            <ul class="divide-y rounded-xl border">
+            <ul class="divide-y rounded-xl border bg-card">
                 <li
                     v-for="booth in booths"
                     :key="booth.id"
@@ -142,9 +144,9 @@ const canScan = computed(
                         <Badge v-if="!booth.is_open" variant="outline"
                             >Closed</Badge
                         >
-                        <Badge variant="secondary">{{
+                        <TintBadge :tint="boothTypeTints[booth.type]">{{
                             boothTypeLabels[booth.type]
-                        }}</Badge>
+                        }}</TintBadge>
                         <template v-if="can('events.manage')">
                             <Button as-child size="sm" variant="outline">
                                 <Link :href="showBooth(booth.id)">Open</Link>
@@ -170,7 +172,7 @@ const canScan = computed(
                 class="flex flex-col gap-3"
             >
                 <h2 class="font-medium">Attendance</h2>
-                <ul class="divide-y rounded-xl border">
+                <ul class="divide-y rounded-xl border bg-card">
                     <li
                         v-for="row in attendances.data"
                         :key="row.id"
@@ -214,7 +216,7 @@ const canScan = computed(
                 <h2 class="font-medium">
                     {{ isOutreach ? 'Points given' : 'Points' }}
                 </h2>
-                <ul class="divide-y rounded-xl border">
+                <ul class="divide-y rounded-xl border bg-card">
                     <li
                         v-for="row in transactions.data"
                         :key="row.id"

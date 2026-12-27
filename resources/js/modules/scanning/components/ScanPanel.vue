@@ -198,7 +198,7 @@ async function undo(entry: LogEntry) {
                         v-for="item in choices"
                         :key="item.itemId ?? item.points"
                         variant="outline"
-                        class="h-auto min-h-16 flex-col gap-0 text-xl whitespace-normal"
+                        class="h-auto min-h-16 flex-col gap-0 border-transparent bg-tint-yellow text-xl whitespace-normal text-tint-yellow-foreground hover:bg-tint-yellow/70 hover:text-tint-yellow-foreground dark:bg-tint-yellow dark:hover:bg-tint-yellow/70"
                         @click="openCamera(item)"
                     >
                         <span v-if="item.label" class="text-sm wrap-anywhere">{{
@@ -251,7 +251,7 @@ async function undo(entry: LogEntry) {
             </div>
             <p
                 v-else-if="cameraOpen"
-                class="rounded-xl border p-4 text-center text-sm text-muted-foreground"
+                class="rounded-xl border bg-card p-4 text-center text-sm text-muted-foreground"
             >
                 {{
                     busy
@@ -282,7 +282,7 @@ async function undo(entry: LogEntry) {
 
         <section v-if="showLog && log.length" class="grid gap-2">
             <h2 class="text-sm font-medium">Your recent scans</h2>
-            <ul class="divide-y rounded-xl border">
+            <ul class="divide-y rounded-xl border bg-card">
                 <li
                     v-for="entry in log.slice(0, 20)"
                     :key="entry.key"

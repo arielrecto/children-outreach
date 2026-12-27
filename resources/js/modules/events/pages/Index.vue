@@ -2,12 +2,14 @@
 import { Head, Link } from '@inertiajs/vue3';
 import PageHeader from '@/components/PageHeader.vue';
 import Pagination from '@/components/Pagination.vue';
+import TintBadge from '@/components/TintBadge.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { usePermissions } from '@/composables/usePermissions';
 import { formatDate } from '@/lib/dates';
 import { create, index, show } from '@/routes/events';
 import type { OutreachEvent } from '@/modules/events/types';
+import { eventTypeTints } from '@/modules/events/types';
 import type { Paginated } from '@/types';
 
 defineOptions({
@@ -32,7 +34,7 @@ const { can } = usePermissions();
             </Button>
         </PageHeader>
 
-        <ul class="divide-y rounded-xl border">
+        <ul class="divide-y rounded-xl border bg-card">
             <li
                 v-for="event in events.data"
                 :key="event.id"
@@ -57,12 +59,10 @@ const { can } = usePermissions();
                     <Badge v-if="!event.is_open" variant="outline"
                         >Closed</Badge
                     >
-                    <Badge
+                    <TintBadge
                         class="capitalize"
-                        :variant="
-                            event.type === 'bazaar' ? 'default' : 'secondary'
-                        "
-                        >{{ event.type }}</Badge
+                        :tint="eventTypeTints[event.type]"
+                        >{{ event.type }}</TintBadge
                     >
                 </div>
             </li>

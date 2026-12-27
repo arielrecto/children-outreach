@@ -6,7 +6,7 @@ defineProps<{ src: string | null }>();
 
 <template>
     <span
-        class="flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted text-muted-foreground"
+        class="flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-tint-yellow text-tint-yellow-foreground"
     >
         <img v-if="src" :src="src" alt="" class="size-full object-cover" />
         <UserRound v-else class="size-1/2" aria-hidden="true" />

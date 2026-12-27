@@ -38,7 +38,7 @@ defineProps<{
             <section
                 v-for="role in roles"
                 :key="role.id"
-                class="flex flex-col gap-3 rounded-xl border p-4"
+                class="flex flex-col gap-3 rounded-xl border bg-card p-4"
             >
                 <div class="flex items-center justify-between gap-2">
                     <div>

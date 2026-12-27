@@ -2,11 +2,12 @@
 import { Head, Link } from '@inertiajs/vue3';
 import PageHeader from '@/components/PageHeader.vue';
 import Pagination from '@/components/Pagination.vue';
+import TintBadge from '@/components/TintBadge.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/dates';
 import type { BoothType } from '@/modules/booths/types';
-import { boothTypeLabels } from '@/modules/booths/types';
+import { boothTypeLabels, boothTypeTints } from '@/modules/booths/types';
 import { index, show } from '@/routes/booths';
 import type { Paginated } from '@/types';
 
@@ -35,7 +36,7 @@ defineProps<{
             description="Food and item booths take points. Game booths give points."
         />
 
-        <ul class="divide-y rounded-xl border">
+        <ul class="divide-y rounded-xl border bg-card">
             <li
                 v-for="booth in booths.data"
                 :key="booth.id"
@@ -55,9 +56,9 @@ defineProps<{
                     <Badge v-if="!booth.can_scan" variant="outline"
                         >Not open</Badge
                     >
-                    <Badge variant="secondary">{{
+                    <TintBadge :tint="boothTypeTints[booth.type]">{{
                         boothTypeLabels[booth.type]
-                    }}</Badge>
+                    }}</TintBadge>
                     <Button as-child size="sm" variant="outline">
                         <Link :href="show(booth.id)">Open</Link>
                     </Button>

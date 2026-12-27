@@ -80,7 +80,7 @@ const print = () => window.print();
     width: 85.6mm;
     height: 54mm;
     overflow: hidden;
-    border: 0.3mm solid #94a3b8;
+    border: 0.3mm solid #8fb4e8;
     border-radius: 3mm;
     background: #fff;
     color: #0f172a;
@@ -92,7 +92,7 @@ const print = () => window.print();
 .id-card header {
     flex: none;
     padding: 1.8mm 4mm;
-    background: #115e59;
+    background: #1d5fc4;
     color: #fff;
     font-size: 3.6mm;
     font-weight: 600;
@@ -118,8 +118,8 @@ const print = () => window.print();
 .photo {
     width: 19mm;
     height: 19mm;
-    background: #e2e8f0;
-    color: #64748b;
+    background: #fdeeb5;
+    color: #7a5200;
 }
 
 .name {

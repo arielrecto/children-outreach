@@ -78,7 +78,7 @@ const { can } = usePermissions();
         </PageHeader>
 
         <div class="grid items-start gap-6 lg:grid-cols-3">
-            <section class="flex flex-col gap-4 rounded-xl border p-4">
+            <section class="flex flex-col gap-4 rounded-xl border bg-card p-4">
                 <div class="flex gap-4">
                     <StudentPhoto :src="student.photo_url" class="size-28" />
                     <!-- eslint-disable-next-line vue/no-v-html -- SVG made by our server -->
@@ -126,7 +126,7 @@ const { can } = usePermissions();
                 </dl>
             </section>
 
-            <section class="rounded-xl border lg:col-span-2">
+            <section class="rounded-xl border bg-card lg:col-span-2">
                 <div class="border-b p-4">
                     <p class="text-sm text-muted-foreground">
                         Points to spend in {{ year }}

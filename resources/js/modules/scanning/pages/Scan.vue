@@ -51,7 +51,7 @@ const endpoint = computed(() =>
 
         <p
             v-if="events.length === 0"
-            class="rounded-xl border p-6 text-center text-sm text-muted-foreground"
+            class="rounded-xl border bg-card p-6 text-center text-sm text-muted-foreground"
         >
             No open outreach right now. An admin can add one under Events.
         </p>

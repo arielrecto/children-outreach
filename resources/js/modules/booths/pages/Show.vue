@@ -5,11 +5,11 @@ import ConfirmButton from '@/components/ConfirmButton.vue';
 import InputError from '@/components/InputError.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import Pagination from '@/components/Pagination.vue';
-import { Badge } from '@/components/ui/badge';
+import TintBadge from '@/components/TintBadge.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { BoothType } from '@/modules/booths/types';
-import { boothTypeLabels } from '@/modules/booths/types';
+import { boothTypeLabels, boothTypeTints } from '@/modules/booths/types';
 import ScanPanel from '@/modules/scanning/components/ScanPanel.vue';
 import { balance, index, scan } from '@/routes/booths';
 import { destroy as removeItem, store as addItem } from '@/routes/booths/items';
@@ -77,7 +77,9 @@ function refresh() {
 
     <div class="mx-auto flex w-full max-w-xl flex-col gap-6 p-4">
         <PageHeader :title="booth.name" :description="booth.event.name">
-            <Badge variant="secondary">{{ boothTypeLabels[booth.type] }}</Badge>
+            <TintBadge :tint="boothTypeTints[booth.type]">{{
+                boothTypeLabels[booth.type]
+            }}</TintBadge>
         </PageHeader>
 
         <template v-if="booth.can_scan">
@@ -113,7 +115,7 @@ function refresh() {
         </template>
         <p
             v-else
-            class="rounded-xl border p-4 text-center text-sm text-muted-foreground"
+            class="rounded-xl border bg-card p-4 text-center text-sm text-muted-foreground"
         >
             Scanning is off: the bazaar has not started, or this booth or the
             bazaar is closed. You can still set up the list below.
@@ -123,7 +125,7 @@ function refresh() {
             <h2 class="font-medium">
                 {{ booth.gives_points ? 'Prizes' : 'Prices' }}
             </h2>
-            <ul v-if="items.length" class="divide-y rounded-xl border">
+            <ul v-if="items.length" class="divide-y rounded-xl border bg-card">
                 <li
                     v-for="item in items"
                     :key="item.id"
@@ -200,7 +202,7 @@ function refresh() {
                     {{ totals.scans === 1 ? 'scan' : 'scans' }}
                 </p>
             </div>
-            <ul class="divide-y rounded-xl border">
+            <ul class="divide-y rounded-xl border bg-card">
                 <li
                     v-for="row in transactions.data"
                     :key="row.id"

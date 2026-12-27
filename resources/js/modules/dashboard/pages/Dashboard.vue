@@ -4,6 +4,7 @@ import PageHeader from '@/components/PageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { usePermissions } from '@/composables/usePermissions';
 import { formatDate } from '@/lib/dates';
+import { tints } from '@/lib/tints';
 import { dashboard, scan } from '@/routes';
 import { show as showBooth } from '@/routes/booths';
 import { create as createEvent, show as showEvent } from '@/routes/events';
@@ -47,17 +48,34 @@ const { can, canAny } = usePermissions();
 
         <dl v-if="stats" class="grid grid-cols-2 gap-4 lg:grid-cols-4">
             <div
-                v-for="[label, value] in [
-                    ['Active students', stats.students],
-                    ['Points earned', stats.earned],
-                    ['Points spent', stats.spent],
-                    ['Points left to spend', stats.earned - stats.spent],
+                v-for="{ label, value, tint } in [
+                    {
+                        label: 'Active students',
+                        value: stats.students,
+                        tint: tints.yellow,
+                    },
+                    {
+                        label: 'Points earned',
+                        value: stats.earned,
+                        tint: tints.green,
+                    },
+                    {
+                        label: 'Points spent',
+                        value: stats.spent,
+                        tint: tints.coral,
+                    },
+                    {
+                        label: 'Points left to spend',
+                        value: stats.earned - stats.spent,
+                        tint: tints.blue,
+                    },
                 ]"
                 :key="label"
-                class="rounded-xl border p-4"
+                class="rounded-2xl p-4"
+                :class="tint"
             >
-                <dt class="text-sm text-muted-foreground">{{ label }}</dt>
-                <dd class="text-2xl font-semibold tabular-nums">
+                <dt class="text-sm font-medium">{{ label }}</dt>
+                <dd class="text-3xl font-semibold tabular-nums">
                     {{ value.toLocaleString() }}
                 </dd>
             </div>
@@ -65,7 +83,7 @@ const { can, canAny } = usePermissions();
 
         <section
             v-if="booths.length || (can('booths.run') && !can('events.view'))"
-            class="rounded-xl border"
+            class="rounded-xl border bg-card"
         >
             <h2 class="border-b px-4 py-3 font-medium">Open booths</h2>
             <ul class="divide-y">
@@ -97,7 +115,10 @@ const { can, canAny } = usePermissions();
         </section>
 
         <div class="grid items-start gap-6 lg:grid-cols-2">
-            <section v-if="can('events.view')" class="rounded-xl border">
+            <section
+                v-if="can('events.view')"
+                class="rounded-xl border bg-card"
+            >
                 <h2 class="border-b px-4 py-3 font-medium">Open events</h2>
                 <ul class="divide-y">
                     <li
@@ -160,7 +181,10 @@ const { can, canAny } = usePermissions();
                 </template>
             </section>
 
-            <section v-if="can('students.view')" class="rounded-xl border">
+            <section
+                v-if="can('students.view')"
+                class="rounded-xl border bg-card"
+            >
                 <h2 class="border-b px-4 py-3 font-medium">Most points</h2>
                 <ol class="divide-y">
                     <li

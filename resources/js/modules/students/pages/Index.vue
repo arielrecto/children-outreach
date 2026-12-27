@@ -88,7 +88,7 @@ function filter() {
             <Button type="submit" variant="outline">Search</Button>
         </form>
 
-        <div class="overflow-x-auto rounded-xl border">
+        <div class="overflow-x-auto rounded-xl border bg-card">
             <table class="w-full text-sm">
                 <thead class="border-b text-left text-muted-foreground">
                     <tr>

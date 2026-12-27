@@ -35,7 +35,7 @@ defineProps<{
             <Button as-child><Link :href="create()">Add user</Link></Button>
         </PageHeader>
 
-        <ul class="divide-y rounded-xl border">
+        <ul class="divide-y rounded-xl border bg-card">
             <li
                 v-for="user in users.data"
                 :key="user.id"
